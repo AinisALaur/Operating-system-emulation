@@ -1,4 +1,4 @@
-package org.example.Kernel;
+package org.example.Kernel.Resource;
 
 import java.util.ArrayList;
 

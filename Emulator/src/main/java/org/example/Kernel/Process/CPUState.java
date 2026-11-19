@@ -1,4 +1,5 @@
-package org.example.Kernel;
+package org.example.Kernel.Process;
+
 import org.example.CPU;
 
 public class CPUState {
@@ -25,7 +26,8 @@ public class CPUState {
     this.ti = cpu.getTI();
   }
 
-  // Only getters provided so far, should be enough (we will create new object each time), if no, add them
+  // Only getters provided so far, should be enough (we will create new object each time), if no,
+  // add them
 
   public char[] getR0() {
     return r0;

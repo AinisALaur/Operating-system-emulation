@@ -1,4 +1,4 @@
-package org.example.Kernel;
+package org.example.Kernel.Process;
 
 public class ProcessState {
   enum State {

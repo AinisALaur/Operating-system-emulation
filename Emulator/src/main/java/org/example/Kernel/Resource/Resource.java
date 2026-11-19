@@ -1,4 +1,6 @@
-package org.example.Kernel;
+package org.example.Kernel.Resource;
+
+import org.example.Kernel.Process.ProcessList;
 
 public class Resource {
   private final int id;
@@ -8,9 +10,15 @@ public class Resource {
 
   private final Process creator;
   private ProcessList waitingProcesses;
+
   // maybe add resource element count per each waiting process
 
-  public Resource(int id, String name, ElementList resourceElements, Process creator, ProcessList waitingProcesses) {
+  public Resource(
+      int id,
+      String name,
+      ElementList resourceElements,
+      Process creator,
+      ProcessList waitingProcesses) {
     this.id = id;
     this.name = name;
     this.resourceElements = new ElementList();

@@ -1,4 +1,5 @@
-package org.example.Kernel;
+package org.example.Kernel.Process;
+
 import java.util.ArrayList;
 
 public class ProcessList {
