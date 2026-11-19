@@ -1,8 +1,8 @@
 package org.example.Kernel;
 
 public class IDGenerator {
-  private final static IDGenerator instance = null;
-  
+  private static final IDGenerator instance = null;
+
   private int currentProcessId;
   private int currentResourceId;
 
