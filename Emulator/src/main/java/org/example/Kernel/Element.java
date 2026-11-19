@@ -1,12 +1,12 @@
 package org.example.Kernel;
 
-public class ResourceElement {
+public class Element {
   private final Resource resource;
   private Process receiver;
   private Process sender;
   private boolean returnList;
 
-  public ResourceElement(Resource resource, Process receiver, Process sender, boolean returnList) {
+  public Element(Resource resource, Process receiver, Process sender, boolean returnList) {
     this.resource = resource;
     this.receiver = receiver;
     this.sender = sender;

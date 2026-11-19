@@ -1,26 +1,27 @@
 package org.example.Kernel;
+
 import java.util.ArrayList;
 
-public class ResourceElementList {
-  private ArrayList<ResourceElement> resourceElements;
+public class ElementList {
+  private ArrayList<Element> resourceElements;
 
-  public ResourceElementList() {
-    resourceElements = new ArrayList<ResourceElement>();
+  public ElementList() {
+    resourceElements = new ArrayList<Element>();
   }
 
-  public void addResourceElement(ResourceElement element) {
+  public void addResourceElement(Element element) {
     resourceElements.add(element);
   }
 
-  public void removeResourceElement(ResourceElement element) {
+  public void removeResourceElement(Element element) {
     resourceElements.remove(element);
   }
 
-  public ArrayList<ResourceElement> getResourceElements() {
+  public ArrayList<Element> getResourceElements() {
     return resourceElements;
   }
 
-  public ResourceElement getResourceElement(int index) {
+  public Element getResourceElement(int index) {
     if (index < 0 || index >= resourceElements.size()) {
       throw new IndexOutOfBoundsException("Invalid resource element index");
     }
