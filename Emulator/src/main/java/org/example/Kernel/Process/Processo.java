@@ -1,4 +1,4 @@
-public class Process {
+public class Processo {
   // big maybe if we need process list that this process is part of
   // use CPU.getinstance() to reach CPU
 
@@ -10,13 +10,22 @@ public class Process {
   private ProcessState state;
   private final ProcessPriority priority;
 
-  private Process parent;
+  private Processo parent;
   private ProcessList children;
 
   private ResourceList createdResources;
   private ResourceElementList ownedResourceElements;
 
-  public Process(int id, String name, CPUState cpuState, ProcessState state, ProcessPriority priority, Process parent, ProcessList children, ResourceList createdResources, ResourceElementList ownedResourceElements) {
+  public Processo(
+      int id,
+      String name,
+      CPUState cpuState,
+      ProcessState state,
+      ProcessPriority priority,
+      Processo parent,
+      ProcessList children,
+      ResourceList createdResources,
+      ResourceElementList ownedResourceElements) {
     this.id = id;
     this.name = name;
     this.cpuState = new CPUState();
@@ -48,7 +57,7 @@ public class Process {
     return priority;
   }
 
-  public Process getParent() {
+  public Processo getParent() {
     return parent;
   }
 
@@ -75,4 +84,4 @@ public class Process {
   // TODO: add other setters if needed
   // TODO: implement
 
-} 
+}
