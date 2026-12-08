@@ -14,16 +14,16 @@ public class CPUState {
   private char si;
   private char ti;
 
-  public CPUState(CPU cpu) {
-    this.r0 = cpu.getR0();
-    this.r1 = cpu.getR1();
-    this.ip = cpu.getIP();
-    this.sf = cpu.getSF();
-    this.ptr = cpu.getPTR();
-    this.mode = cpu.getMODE();
-    this.pi = cpu.getPI();
-    this.si = cpu.getSI();
-    this.ti = cpu.getTI();
+  public CPUState() {
+    this.r0 = CPU.getInstance().getR0();
+    this.r1 = CPU.getInstance().getR1();
+    this.ip = CPU.getInstance().getIP();
+    this.sf = CPU.getInstance().getSF();
+    this.ptr = CPU.getInstance().getPTR();
+    this.mode = CPU.getInstance().getMODE();
+    this.pi = CPU.getInstance().getPI();
+    this.si = CPU.getInstance().getSI();
+    this.ti = CPU.getInstance().getTI();
   }
 
   // Only getters provided so far, should be enough (we will create new object each time), if no,
