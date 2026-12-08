@@ -32,10 +32,10 @@ public class Process {
       ElementList ownedResourceElements) {
     this.id = id;
     this.name = name;
-    this.cpuState = new CPUState();
+    this.cpuState = cpuState;
     this.state = new ProcessState(state);
     this.priority = new ProcessPriority(priority);
-    this.parent = null;
+    this.parent = parent;
     this.children = new ProcessList();
     this.createdResources = new ResourceList();
     this.ownedResourceElements = new ElementList();
@@ -83,5 +83,9 @@ public class Process {
 
   public void setState(ProcessState state) {
     this.state = state;
+  }
+
+  public void exec(){
+
   }
 }
