@@ -4,8 +4,7 @@ public class ProcessPriority {
   enum Priority {
     LOW,
     MEDIUM,
-    HIGH,
-    SYSTEM
+    HIGH
   }
 
   private Priority priority;
@@ -31,7 +30,6 @@ public class ProcessPriority {
   private boolean isPriorityValid(Priority priority) {
     return priority == Priority.LOW
         || priority == Priority.MEDIUM
-        || priority == Priority.HIGH
-        || priority == Priority.SYSTEM;
+        || priority == Priority.HIGH;
   }
 }
