@@ -85,7 +85,5 @@ public class Process {
     this.state = state;
   }
 
-  public void exec(){
-
-  }
+  public void exec() {}
 }

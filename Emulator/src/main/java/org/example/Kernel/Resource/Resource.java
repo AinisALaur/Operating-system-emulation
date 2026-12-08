@@ -1,7 +1,7 @@
 package org.example.Kernel.Resource;
 
-import org.example.Kernel.Process.ProcessList;
 import org.example.Kernel.Process.Process;
+import org.example.Kernel.Process.ProcessList;
 
 public class Resource {
   private final int id;

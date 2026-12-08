@@ -150,7 +150,7 @@ public class Kernel {
   public void schedule() {
     // TODO: implement process scheduling logic here
   }
-  
+
   public void distribute() {
     // TODO: implement resource distribution logic here
   }
