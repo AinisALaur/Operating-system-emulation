@@ -1,7 +1,7 @@
 package org.example.Kernel.Process;
 
 public class ProcessPriority {
-  enum Priority {
+  public enum Priority {
     LOW,
     MEDIUM,
     HIGH
@@ -28,8 +28,6 @@ public class ProcessPriority {
   }
 
   private boolean isPriorityValid(Priority priority) {
-    return priority == Priority.LOW
-        || priority == Priority.MEDIUM
-        || priority == Priority.HIGH;
+    return priority == Priority.LOW || priority == Priority.MEDIUM || priority == Priority.HIGH;
   }
 }

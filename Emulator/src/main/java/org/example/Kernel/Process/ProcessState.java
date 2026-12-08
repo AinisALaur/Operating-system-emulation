@@ -1,7 +1,7 @@
 package org.example.Kernel.Process;
 
 public class ProcessState {
-  enum State {
+  public enum State {
     RUNNING,
     READY,
     READY_STOPPED,
