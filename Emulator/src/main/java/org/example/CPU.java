@@ -77,8 +77,16 @@ public class CPU {
   }
 
   // The PTR table block for the current VM. Block saved as hex
-  public void setPTR() {
-    ptr = RM.getInstance().getNextAvailableBlock().toCharArray();
+  public void setPTR(char[] newPTR) {
+    if (newPTR == null
+        || newPTR.length != ptr.length
+        || Character.digit(newPTR[0], 16) < 0
+        || Character.digit(newPTR[1], 16) < 0) {
+      throw new IllegalArgumentException("Invalid PTR value");
+    }
+
+    ptr[0] = newPTR[0];
+    ptr[1] = newPTR[1];
   }
 
   public char getMODE() {

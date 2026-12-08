@@ -155,7 +155,7 @@ public class RM {
 
   // Fills the vm's user memory
   public void loadUserData() {
-    cpu.setPTR();
+    setPTR(getNextAvailableBlock().toCharArray());
     ram.fillPtrTable();
 
     channelDevice.setST('2');
@@ -193,6 +193,10 @@ public class RM {
 
   public boolean isOn() {
     return on;
+  }
+
+  public void setPTR(char[] newPTR) {
+    cpu.setPTR(newPTR);
   }
 
   public char[] getIP() {

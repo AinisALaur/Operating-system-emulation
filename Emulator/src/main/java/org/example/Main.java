@@ -18,7 +18,7 @@ public class Main {
         continue;
       }
 
-      realMachine.getCurrentVM().loadDataToMemory();
+      realMachine.loadUserData();
 
       while (realMachine.getCurrentVM() != null && realMachine.getCurrentVM().isOn()) {
         if (realMachine.getSF()[2] == '1') {
