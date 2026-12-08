@@ -1,4 +1,8 @@
-public class Processo {
+package org.example.Kernel.Process;
+
+import org.example.Kernel.Resource.*;
+
+public class Process {
   // big maybe if we need process list that this process is part of
   // use CPU.getinstance() to reach CPU
 
@@ -10,22 +14,22 @@ public class Processo {
   private ProcessState state;
   private final ProcessPriority priority;
 
-  private Processo parent;
+  private Process parent;
   private ProcessList children;
 
   private ResourceList createdResources;
-  private ResourceElementList ownedResourceElements;
+  private ElementList ownedResourceElements;
 
-  public Processo(
+  public Process(
       int id,
       String name,
       CPUState cpuState,
-      ProcessState state,
-      ProcessPriority priority,
-      Processo parent,
+      ProcessState.State state,
+      ProcessPriority.Priority priority,
+      Process parent,
       ProcessList children,
       ResourceList createdResources,
-      ResourceElementList ownedResourceElements) {
+      ElementList ownedResourceElements) {
     this.id = id;
     this.name = name;
     this.cpuState = new CPUState();
@@ -34,7 +38,7 @@ public class Processo {
     this.parent = null;
     this.children = new ProcessList();
     this.createdResources = new ResourceList();
-    this.ownedResourceElements = new ResourceElementList();
+    this.ownedResourceElements = new ElementList();
   }
 
   public int getId() {
@@ -57,7 +61,7 @@ public class Processo {
     return priority;
   }
 
-  public Processo getParent() {
+  public Process getParent() {
     return parent;
   }
 
@@ -69,7 +73,7 @@ public class Processo {
     return createdResources;
   }
 
-  public ResourceElementList getOwnedResourceElements() {
+  public ElementList getOwnedResourceElements() {
     return ownedResourceElements;
   }
 
@@ -80,8 +84,4 @@ public class Processo {
   public void setState(ProcessState state) {
     this.state = state;
   }
-
-  // TODO: add other setters if needed
-  // TODO: implement
-
 }
