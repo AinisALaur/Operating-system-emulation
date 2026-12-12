@@ -8,8 +8,8 @@ public class LoadSupervisor extends Process {
       int id,
       String name,
       CPUState cpuState,
-      ProcessState.State initialState,
-      ProcessPriority.Priority priority,
+      Process.State initialState,
+      Process.Priority priority,
       Process parent) {
     super(id, name, cpuState, initialState, priority, parent);
   }

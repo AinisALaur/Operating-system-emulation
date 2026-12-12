@@ -6,13 +6,7 @@ import org.example.Kernel.Process.Process;
 
 public class StartStop extends Process {
   public StartStop(int id) {
-    super(
-        id,
-        "StartStop",
-        new CPUState(),
-        ProcessState.State.READY,
-        ProcessPriority.Priority.HIGH,
-        null);
+    super(id, "StartStop", new CPUState(), Process.State.READY, Process.Priority.HIGH, null);
   }
 
   @Override
@@ -26,13 +20,15 @@ public class StartStop extends Process {
       }
       case 2 -> {
         setStep(3);
-        createSystemProcess(kernel, "Idle", ProcessPriority.Priority.LOW, Idle::new);
-        createSystemProcess(kernel, "Interrupt", ProcessPriority.Priority.HIGH, Interrupt::new);
-        createSystemProcess(kernel, "Print", ProcessPriority.Priority.HIGH, Print::new);
-        createSystemProcess(kernel, "LoadUser", ProcessPriority.Priority.HIGH, LoadUser::new);
-        createSystemProcess(kernel, "VMHandlerManager", ProcessPriority.Priority.HIGH, VMHandlerManager::new);
-        createSystemProcess(kernel, "LoadSupervisor", ProcessPriority.Priority.HIGH, LoadSupervisor::new);
-        createSystemProcess(kernel, "ReadFromInterface", ProcessPriority.Priority.HIGH, ReadFromInterface::new);
+        createSystemProcess(kernel, "Idle", Process.Priority.LOW, Idle::new);
+        createSystemProcess(kernel, "Interrupt", Process.Priority.HIGH, Interrupt::new);
+        createSystemProcess(kernel, "Print", Process.Priority.HIGH, Print::new);
+        createSystemProcess(kernel, "LoadUser", Process.Priority.HIGH, LoadUser::new);
+        createSystemProcess(
+            kernel, "VMHandlerManager", Process.Priority.HIGH, VMHandlerManager::new);
+        createSystemProcess(kernel, "LoadSupervisor", Process.Priority.HIGH, LoadSupervisor::new);
+        createSystemProcess(
+            kernel, "ReadFromInterface", Process.Priority.HIGH, ReadFromInterface::new);
       }
       case 3 -> {
         setStep(4);
@@ -51,7 +47,7 @@ public class StartStop extends Process {
   }
 
   private void createSystemProcess(
-      Kernel kernel, String name, ProcessPriority.Priority priority, ProcessFactory factory) {
-    kernel.createProcess(name, new CPUState(), ProcessState.State.READY, priority, this, factory);
+      Kernel kernel, String name, Process.Priority priority, ProcessFactory factory) {
+    kernel.createProcess(name, new CPUState(), Process.State.READY, priority, this, factory);
   }
 }

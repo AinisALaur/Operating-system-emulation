@@ -8,8 +8,7 @@ import java.util.PriorityQueue;
 
 public class ProcessList {
   private static final Comparator<Process> PRIORITY_ORDER =
-      Comparator.comparingInt((Process process) -> process.getPriority().getPriority().ordinal())
-          .reversed();
+      Comparator.comparingInt((Process process) -> process.getPriority().ordinal()).reversed();
 
   private final PriorityQueue<Process> processes = new PriorityQueue<>(PRIORITY_ORDER);
 

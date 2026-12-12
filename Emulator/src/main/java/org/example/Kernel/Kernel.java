@@ -71,16 +71,16 @@ public class Kernel {
 
     if (process != null) {
       requireRegistered(process);
-      if (process.getState().getState() != ProcessState.State.READY) {
+      if (process.getState() != Process.State.READY) {
         throw new IllegalStateException("Only a ready process can be scheduled");
       }
     }
 
     if (runningProcess != null) {
-      moveProcessToState(runningProcess, ProcessState.State.READY);
+      moveProcessToState(runningProcess, Process.State.READY);
     }
     if (process != null) {
-      moveProcessToState(process, ProcessState.State.RUNNING);
+      moveProcessToState(process, Process.State.RUNNING);
     }
   }
 
@@ -119,8 +119,8 @@ public class Kernel {
   public Process createProcess(
       String name,
       CPUState cpuState,
-      ProcessState.State state,
-      ProcessPriority.Priority priority,
+      Process.State state,
+      Process.Priority priority,
       Process parent,
       ProcessFactory factory) {
     if (factory == null) {
@@ -138,7 +138,7 @@ public class Kernel {
     if (priority == null) {
       throw new IllegalArgumentException("Priority cannot be null");
     }
-    if (state == ProcessState.State.RUNNING) {
+    if (state == Process.State.RUNNING) {
       throw new IllegalArgumentException("A new process must start in a non-running state");
     }
 
@@ -149,8 +149,8 @@ public class Kernel {
     if (newProcess.getId() != pid
         || !Objects.equals(newProcess.getName(), name)
         || newProcess.getCpuState() != cpuState
-        || newProcess.getState().getState() != state
-        || newProcess.getPriority().getPriority() != priority
+        || newProcess.getState() != state
+        || newProcess.getPriority() != priority
         || newProcess.getParent() != parent) {
       throw new IllegalArgumentException("Factory must use the supplied process attributes");
     }
@@ -166,14 +166,14 @@ public class Kernel {
 
   public void stopProcess(Process process) {
     requireRegistered(process);
-    ProcessState.State stoppedState;
-    switch (process.getState().getState()) {
+    Process.State stoppedState;
+    switch (process.getState()) {
       case RUNNING:
       case READY:
-        stoppedState = ProcessState.State.READY_STOPPED;
+        stoppedState = Process.State.READY_STOPPED;
         break;
       case BLOCKED:
-        stoppedState = ProcessState.State.BLOCKED_STOPPED;
+        stoppedState = Process.State.BLOCKED_STOPPED;
         break;
       default:
         throw new IllegalStateException("Process cannot be stopped from its current state");
@@ -184,13 +184,13 @@ public class Kernel {
 
   public void activateProcess(Process process) {
     requireRegistered(process);
-    ProcessState.State activeState;
-    switch (process.getState().getState()) {
+    Process.State activeState;
+    switch (process.getState()) {
       case READY_STOPPED:
-        activeState = ProcessState.State.READY;
+        activeState = Process.State.READY;
         break;
       case BLOCKED_STOPPED:
-        activeState = ProcessState.State.BLOCKED;
+        activeState = Process.State.BLOCKED;
         break;
       default:
         throw new IllegalStateException("Only a stopped process can be activated");
@@ -210,24 +210,24 @@ public class Kernel {
       deleteProcessAndChildren(child);
     }
 
-    removeProcessFromState(process, process.getState().getState());
+    removeProcessFromState(process, process.getState());
 
     if (process.getParent() != null) {
       process.getParent().getChildren().removeProcess(process);
     }
   }
 
-  private void moveProcessToState(Process process, ProcessState.State nextState) {
-    ProcessState.State currentState = process.getState().getState();
+  private void moveProcessToState(Process process, Process.State nextState) {
+    Process.State currentState = process.getState();
     if (currentState == nextState) {
       return;
     }
     removeProcessFromState(process, currentState);
-    process.setState(new ProcessState(nextState));
+    process.setState(nextState);
     addProcessToState(process, nextState);
   }
 
-  private void removeProcessFromState(Process process, ProcessState.State state) {
+  private void removeProcessFromState(Process process, Process.State state) {
     boolean removed;
     switch (state) {
       case RUNNING:
@@ -264,7 +264,7 @@ public class Kernel {
     return true;
   }
 
-  private void addProcessToState(Process process, ProcessState.State state) {
+  private void addProcessToState(Process process, Process.State state) {
     switch (state) {
       case RUNNING:
         if (runningProcess != null) {
@@ -293,7 +293,7 @@ public class Kernel {
     if (process == null) {
       throw new IllegalArgumentException("Process cannot be null");
     }
-    ProcessState.State state = process.getState().getState();
+    Process.State state = process.getState();
     boolean registered;
     switch (state) {
       case RUNNING:

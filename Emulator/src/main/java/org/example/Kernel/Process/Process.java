@@ -4,6 +4,20 @@ import org.example.Kernel.Resource.ElementList;
 import org.example.Kernel.Resource.ResourceList;
 
 public abstract class Process {
+  public enum Priority {
+    LOW,
+    MEDIUM,
+    HIGH
+  }
+
+  public enum State {
+    RUNNING,
+    READY,
+    READY_STOPPED,
+    BLOCKED,
+    BLOCKED_STOPPED
+  }
+
   // big maybe if we need process list that this process is part of
   // use CPU.getinstance() to reach CPU
   private final int id;
@@ -13,8 +27,8 @@ public abstract class Process {
 
   private CPUState cpuState;
 
-  private ProcessState state;
-  private final ProcessPriority priority;
+  private State state;
+  private final Priority priority;
 
   private Process parent;
   private final ProcessList children;
@@ -23,17 +37,18 @@ public abstract class Process {
   private final ElementList ownedResourceElements;
 
   protected Process(
-      int id,
-      String name,
-      CPUState cpuState,
-      ProcessState.State state,
-      ProcessPriority.Priority priority,
-      Process parent) {
+      int id, String name, CPUState cpuState, State state, Priority priority, Process parent) {
+    if (state == null) {
+      throw new IllegalArgumentException("Invalid process state: " + state);
+    }
+    if (priority == null) {
+      throw new IllegalArgumentException("Invalid process priority: " + priority);
+    }
     this.id = id;
     this.name = name;
     this.cpuState = cpuState;
-    this.state = new ProcessState(state);
-    this.priority = new ProcessPriority(priority);
+    this.state = state;
+    this.priority = priority;
     this.parent = parent;
     this.children = new ProcessList();
     this.createdResources = new ResourceList();
@@ -52,11 +67,11 @@ public abstract class Process {
     return cpuState;
   }
 
-  public ProcessState getState() {
+  public State getState() {
     return state;
   }
 
-  public ProcessPriority getPriority() {
+  public Priority getPriority() {
     return priority;
   }
 
@@ -80,7 +95,10 @@ public abstract class Process {
     this.cpuState = cpuState;
   }
 
-  public void setState(ProcessState state) {
+  public void setState(State state) {
+    if (state == null) {
+      throw new IllegalArgumentException("Invalid process state: " + state);
+    }
     this.state = state;
   }
 

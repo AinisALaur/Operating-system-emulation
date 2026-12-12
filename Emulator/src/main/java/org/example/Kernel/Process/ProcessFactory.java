@@ -6,7 +6,7 @@ public interface ProcessFactory {
       int id,
       String name,
       CPUState cpuState,
-      ProcessState.State initialState,
-      ProcessPriority.Priority priority,
+      Process.State initialState,
+      Process.Priority priority,
       Process parent);
 }
