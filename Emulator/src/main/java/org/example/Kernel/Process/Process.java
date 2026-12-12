@@ -1,11 +1,11 @@
 package org.example.Kernel.Process;
 
-import org.example.Kernel.Resource.*;
+import org.example.Kernel.Resource.ElementList;
+import org.example.Kernel.Resource.ResourceList;
 
-public class Process {
+public abstract class Process {
   // big maybe if we need process list that this process is part of
   // use CPU.getinstance() to reach CPU
-
   private final int id;
   private final String name;
 
@@ -15,21 +15,18 @@ public class Process {
   private final ProcessPriority priority;
 
   private Process parent;
-  private ProcessList children;
+  private final ProcessList children;
 
-  private ResourceList createdResources;
-  private ElementList ownedResourceElements;
+  private final ResourceList createdResources;
+  private final ElementList ownedResourceElements;
 
-  public Process(
+  protected Process(
       int id,
       String name,
       CPUState cpuState,
       ProcessState.State state,
       ProcessPriority.Priority priority,
-      Process parent,
-      ProcessList children,
-      ResourceList createdResources,
-      ElementList ownedResourceElements) {
+      Process parent) {
     this.id = id;
     this.name = name;
     this.cpuState = cpuState;
@@ -85,5 +82,5 @@ public class Process {
     this.state = state;
   }
 
-  public void exec() {}
+  public abstract void exec();
 }
