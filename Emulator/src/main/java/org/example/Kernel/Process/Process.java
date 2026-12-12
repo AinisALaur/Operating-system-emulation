@@ -1,6 +1,11 @@
 package org.example.Kernel.Process;
 
-import org.example.Kernel.Resource.ElementList;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.example.Kernel.Resource.Element;
+import org.example.Kernel.Resource.Resource;
 import org.example.Kernel.Resource.ResourceList;
 
 public abstract class Process {
@@ -18,8 +23,7 @@ public abstract class Process {
     BLOCKED_STOPPED
   }
 
-  // big maybe if we need process list that this process is part of
-  // use CPU.getinstance() to reach CPU
+  // use CPU.getInstance() to reach CPU
   private final int id;
   private final String name;
 
@@ -30,19 +34,19 @@ public abstract class Process {
   private State state;
   private final Priority priority;
 
-  private Process parent;
-  private final ProcessList children;
+  private final Process parent;
+  private final ProcessList children = new ProcessList();
 
-  private final ResourceList createdResources;
-  private final ElementList ownedResourceElements;
+  private final ResourceList createdResources = new ResourceList();
+  private final Map<Resource, List<Element>> ownedElements = new HashMap<>();
 
   protected Process(
       int id, String name, CPUState cpuState, State state, Priority priority, Process parent) {
     if (state == null) {
-      throw new IllegalArgumentException("Invalid process state: " + state);
+      throw new IllegalArgumentException("Process state cannot be null");
     }
     if (priority == null) {
-      throw new IllegalArgumentException("Invalid process priority: " + priority);
+      throw new IllegalArgumentException("Process priority cannot be null");
     }
     this.id = id;
     this.name = name;
@@ -50,9 +54,6 @@ public abstract class Process {
     this.state = state;
     this.priority = priority;
     this.parent = parent;
-    this.children = new ProcessList();
-    this.createdResources = new ResourceList();
-    this.ownedResourceElements = new ElementList();
   }
 
   public int getId() {
@@ -67,8 +68,19 @@ public abstract class Process {
     return cpuState;
   }
 
+  public void setCpuState(CPUState cpuState) {
+    this.cpuState = cpuState;
+  }
+
   public State getState() {
     return state;
+  }
+
+  public void setState(State state) {
+    if (state == null) {
+      throw new IllegalArgumentException("Process state cannot be null");
+    }
+    this.state = state;
   }
 
   public Priority getPriority() {
@@ -87,27 +99,23 @@ public abstract class Process {
     return createdResources;
   }
 
-  public ElementList getOwnedResourceElements() {
-    return ownedResourceElements;
-  }
-
-  public void setCPUState(CPUState cpuState) {
-    this.cpuState = cpuState;
-  }
-
-  public void setState(State state) {
-    if (state == null) {
-      throw new IllegalArgumentException("Invalid process state: " + state);
-    }
-    this.state = state;
+  public int getStep() {
+    return step;
   }
 
   public void setStep(int step) {
     this.step = step;
   }
 
-  public int getStep() {
-    return step;
+  // called by the kernel when a request is satisfied
+  public void receiveElements(Resource resource, List<Element> elements) {
+    ownedElements.computeIfAbsent(resource, r -> new ArrayList<>()).addAll(elements);
+  }
+
+  // removes and returns everything held from this resource
+  public List<Element> takeElements(Resource resource) {
+    List<Element> taken = ownedElements.remove(resource);
+    return taken != null ? taken : new ArrayList<>();
   }
 
   public abstract void exec();

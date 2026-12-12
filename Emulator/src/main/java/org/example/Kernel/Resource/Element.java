@@ -1,43 +1,27 @@
 package org.example.Kernel.Resource;
 
+import org.example.Kernel.Process.Process;
+
 public class Element {
-  private final Resource resource;
-  private Process receiver;
-  private Process sender;
-  private boolean returnList;
+  private final Object data;
+  private final Process sender;
+  private final Process receiver; // null means any process may take it
 
-  public Element(Resource resource, Process receiver, Process sender, boolean returnList) {
-    this.resource = resource;
-    this.receiver = receiver;
+  public Element(Object data, Process sender, Process receiver) {
+    this.data = data;
     this.sender = sender;
-    this.returnList = returnList;
+    this.receiver = receiver;
   }
 
-  public Resource getResource() {
-    return resource;
-  }
-
-  public Process getReceiver() {
-    return receiver;
+  public Object getData() {
+    return data;
   }
 
   public Process getSender() {
     return sender;
   }
 
-  public boolean isReturnList() {
-    return returnList;
-  }
-
-  public void setReceiver(Process receiver) {
-    this.receiver = receiver;
-  }
-
-  public void setSender(Process sender) {
-    this.sender = sender;
-  }
-
-  public void setReturnList(boolean returnList) {
-    this.returnList = returnList;
+  public Process getReceiver() {
+    return receiver;
   }
 }
