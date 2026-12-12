@@ -7,7 +7,7 @@ public class ProcessPriority {
     HIGH
   }
 
-  private Priority priority;
+  private final Priority priority;
 
   public ProcessPriority(Priority priority) {
     if (!isPriorityValid(priority)) {
@@ -18,13 +18,6 @@ public class ProcessPriority {
 
   public Priority getPriority() {
     return priority;
-  }
-
-  public void setPriority(Priority priority) {
-    if (!isPriorityValid(priority)) {
-      throw new IllegalArgumentException("Invalid process priority: " + priority);
-    }
-    this.priority = priority;
   }
 
   private boolean isPriorityValid(Priority priority) {
