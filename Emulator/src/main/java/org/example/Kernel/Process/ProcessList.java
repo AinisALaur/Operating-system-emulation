@@ -1,56 +1,70 @@
 package org.example.Kernel.Process;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
+import java.util.Deque;
+import java.util.EnumMap;
 import java.util.List;
-import java.util.PriorityQueue;
+import java.util.Map;
 
+/** One FIFO queue per priority: highest priority first, oldest first within it. */
 public class ProcessList {
-  private static final Comparator<Process> PRIORITY_ORDER =
-      Comparator.comparingInt((Process process) -> process.getPriority().ordinal()).reversed();
+  private final Map<Process.Priority, Deque<Process>> queues =
+      new EnumMap<>(Process.Priority.class);
 
-  private final PriorityQueue<Process> processes = new PriorityQueue<>(PRIORITY_ORDER);
+  public ProcessList() {
+    for (Process.Priority priority : Process.Priority.values()) {
+      queues.put(priority, new ArrayDeque<>());
+    }
+  }
 
   public void addProcess(Process process) {
-    processes.add(process);
+    queues.get(process.getPriority()).addLast(process);
   }
 
   public void removeProcess(Process process) {
-    processes.remove(process);
+    queues.get(process.getPriority()).remove(process);
   }
 
   public boolean containsProcess(Process process) {
-    return processes.contains(process);
+    return queues.get(process.getPriority()).contains(process);
   }
 
+  /** Returns the next process without removing it, or null if the list is empty. */
   public Process peekProcess() {
-    return processes.peek();
+    List<Process> ordered = getProcesses();
+    return ordered.isEmpty() ? null : ordered.get(0);
   }
 
+  /** Removes and returns the next process, or null if the list is empty. */
   public Process pollProcess() {
-    return processes.poll();
+    Process next = peekProcess();
+    if (next != null) {
+      removeProcess(next);
+    }
+    return next;
   }
 
+  /** Returns a read-only copy in scheduling order. */
   public List<Process> getProcesses() {
-    ArrayList<Process> orderedProcesses = new ArrayList<>(processes);
-    orderedProcesses.sort(PRIORITY_ORDER);
-    return Collections.unmodifiableList(orderedProcesses);
+    List<Process> ordered = new ArrayList<>();
+    Process.Priority[] priorities = Process.Priority.values();
+    for (int i = priorities.length - 1; i >= 0; i--) {
+      ordered.addAll(queues.get(priorities[i]));
+    }
+    return Collections.unmodifiableList(ordered);
   }
 
   public Process getProcess(int index) {
-    List<Process> orderedProcesses = getProcesses();
-    if (index < 0 || index >= orderedProcesses.size()) {
-      throw new IndexOutOfBoundsException("Invalid process index");
-    }
-    return orderedProcesses.get(index);
+    return getProcesses().get(index);
   }
 
   public int getProcessCount() {
-    return processes.size();
+    return getProcesses().size();
   }
 
   public void clearProcesses() {
-    processes.clear();
+    queues.values().forEach(Deque::clear);
   }
 }
