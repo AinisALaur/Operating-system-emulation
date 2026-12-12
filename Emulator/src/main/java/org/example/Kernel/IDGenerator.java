@@ -1,7 +1,7 @@
 package org.example.Kernel;
 
 public class IDGenerator {
-  private static final IDGenerator instance = null;
+  private static IDGenerator instance = null;
 
   // may change int to long for more unique ids, this requires changing the id type in other classes
   // as well (Process, Resource, ...)
@@ -10,12 +10,12 @@ public class IDGenerator {
 
   public static IDGenerator getInstance() {
     if (instance == null) {
-      return new IDGenerator();
+      instance = new IDGenerator();
     }
     return instance;
   }
 
-  public IDGenerator() {
+  private IDGenerator() {
     this.currentProcessId = 0;
     this.currentResourceId = 0;
   }
