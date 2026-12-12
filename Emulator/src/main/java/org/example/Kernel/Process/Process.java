@@ -9,6 +9,8 @@ public abstract class Process {
   private final int id;
   private final String name;
 
+  private int step = 1;
+
   private CPUState cpuState;
 
   private ProcessState state;
@@ -80,6 +82,14 @@ public abstract class Process {
 
   public void setState(ProcessState state) {
     this.state = state;
+  }
+
+  public void setStep(int step) {
+    this.step = step;
+  }
+
+  public int getStep() {
+    return step;
   }
 
   public abstract void exec();
