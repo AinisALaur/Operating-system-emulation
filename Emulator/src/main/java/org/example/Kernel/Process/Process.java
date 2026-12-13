@@ -112,6 +112,15 @@ public abstract class Process {
     ownedElements.computeIfAbsent(resource, r -> new ArrayList<>()).addAll(elements);
   }
 
+  // looks at what is held without giving it up
+  public List<Element> getElements(Resource resource) {
+    return List.copyOf(ownedElements.getOrDefault(resource, List.of()));
+  }
+
+  public List<Resource> getHeldResources() {
+    return List.copyOf(ownedElements.keySet());
+  }
+
   // removes and returns everything held from this resource
   public List<Element> takeElements(Resource resource) {
     List<Element> taken = ownedElements.remove(resource);

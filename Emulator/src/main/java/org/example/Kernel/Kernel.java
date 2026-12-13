@@ -161,10 +161,24 @@ public class Kernel {
       unregisterResource(resource);
     }
 
+    releaseHeldElements(process);
     removeProcessFromState(process, process.getState());
 
     if (process.getParent() != null) {
       process.getParent().getChildren().removeProcess(process);
+    }
+  }
+
+  private void releaseHeldElements(Process process) {
+    for (Resource resource : process.getHeldResources()) {
+      List<Element> held = process.takeElements(resource);
+      if (!resource.isReusable() || !resourceList.getResources().contains(resource)) {
+        continue;
+      }
+      for (Element element : held) {
+        resource.getElements().add(new Element(element.getData(), process, null));
+      }
+      distribute(resource);
     }
   }
 
@@ -281,10 +295,15 @@ public class Kernel {
     throw new IllegalArgumentException("No such resource: " + name);
   }
 
+  /** Creates a message resource: its elements are discarded with their holder. */
   public Resource createResource(String name, Process creator) {
+    return createResource(name, creator, false);
+  }
+
+  public Resource createResource(String name, Process creator, boolean reusable) {
     requireRegistered(creator);
-    Resource resource =
-        new Resource(IDGenerator.getInstance().getCurrentResourceId(), name, creator);
+    int id = IDGenerator.getInstance().getCurrentResourceId();
+    Resource resource = new Resource(id, name, creator, reusable);
     resourceList.addResource(resource);
     creator.getCreatedResources().addResource(resource);
     schedule();
@@ -304,13 +323,25 @@ public class Kernel {
   public void requestResource(Resource resource, Process process, int count) {
     requireRegistered(process);
     Resource.Request request = new Resource.Request(process, count);
-    resource.getWaiting().add(request);
+    addByPriority(resource.getWaiting(), request);
     distribute(resource);
     if (resource.getWaiting().contains(request)) {
       boolean stopped = process.getState() == Process.State.READY_STOPPED;
-      moveProcessToState(process, stopped ? Process.State.BLOCKED_STOPPED : Process.State.BLOCKED);
+      moveProcessToState(
+          process, stopped ? Process.State.BLOCKED_STOPPED : Process.State.BLOCKED);
     }
     schedule();
+  }
+
+  /** Higher priority waits in front; equal priorities keep arrival order. */
+  private void addByPriority(List<Resource.Request> waiting, Resource.Request request) {
+    int index = 0;
+    while (index < waiting.size()
+        && waiting.get(index).getProcess().getPriority().compareTo(request.getProcess().getPriority())
+            >= 0) {
+      index++;
+    }
+    waiting.add(index, request);
   }
 
   public void releaseResource(Resource resource, Element element) {
@@ -335,11 +366,15 @@ public class Kernel {
       resource.getElements().removeAll(match);
       requests.remove();
       process.receiveElements(resource, match);
-      if (process.getState() == Process.State.BLOCKED) {
-        moveProcessToState(process, Process.State.READY);
-      } else if (process.getState() == Process.State.BLOCKED_STOPPED) {
-        moveProcessToState(process, Process.State.READY_STOPPED);
-      }
+      unblock(process);
+    }
+  }
+
+  private void unblock(Process process) {
+    if (process.getState() == Process.State.BLOCKED) {
+      moveProcessToState(process, Process.State.READY);
+    } else if (process.getState() == Process.State.BLOCKED_STOPPED) {
+      moveProcessToState(process, Process.State.READY_STOPPED);
     }
   }
 

@@ -26,10 +26,14 @@ public class Resource {
   private final int id;
   private final String name;
   private final Process creator;
+  // true: elements are returned when their holder is deleted (memory, devices)
+  // false: elements are messages and are discarded
+  private final boolean reusable;
   private final List<Element> elements = new ArrayList<>();
   private final List<Request> waiting = new ArrayList<>();
 
-  public Resource(int id, String name, Process creator) {
+  public Resource(int id, String name, Process creator, boolean reusable) {
+    this.reusable = reusable;
     this.id = id;
     this.name = name;
     this.creator = creator;
@@ -45,6 +49,10 @@ public class Resource {
 
   public Process getCreator() {
     return creator;
+  }
+
+  public boolean isReusable() {
+    return reusable;
   }
 
   public List<Element> getElements() {

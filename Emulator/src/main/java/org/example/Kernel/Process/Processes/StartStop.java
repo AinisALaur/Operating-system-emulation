@@ -83,7 +83,7 @@ public class StartStop extends Process {
   }
 
   private void createStaticResource(Kernel kernel, String name, int elementCount) {
-    Resource resource = kernel.createResource(name, this);
+    Resource resource = kernel.createResource(name, this, true);
     for (int i = 0; i < elementCount; i++) {
       // data is the block number (or just 0 for a single device)
       kernel.releaseResource(resource, new Element(i, this, null));
