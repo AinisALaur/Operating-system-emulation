@@ -283,7 +283,8 @@ public class Kernel {
 
   public Resource createResource(String name, Process creator) {
     requireRegistered(creator);
-    Resource resource = new Resource(IDGenerator.getInstance().getCurrentResourceId(), name, creator);
+    Resource resource =
+        new Resource(IDGenerator.getInstance().getCurrentResourceId(), name, creator);
     resourceList.addResource(resource);
     creator.getCreatedResources().addResource(resource);
     schedule();
@@ -307,8 +308,7 @@ public class Kernel {
     distribute(resource);
     if (resource.getWaiting().contains(request)) {
       boolean stopped = process.getState() == Process.State.READY_STOPPED;
-      moveProcessToState(
-          process, stopped ? Process.State.BLOCKED_STOPPED : Process.State.BLOCKED);
+      moveProcessToState(process, stopped ? Process.State.BLOCKED_STOPPED : Process.State.BLOCKED);
     }
     schedule();
   }
