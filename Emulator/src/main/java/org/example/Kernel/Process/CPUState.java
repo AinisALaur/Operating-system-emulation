@@ -26,6 +26,22 @@ public class CPUState {
     this.ti = CPU.getInstance().getTI();
   }
 
+  /** Writes this saved state back into the CPU. */
+  public void load() {
+    CPU cpu = CPU.getInstance();
+    cpu.setR0(r0.clone()); // clone: CPU keeps the array it is given
+    cpu.setR1(r1.clone());
+    cpu.setIP(ip);
+    for (int i = 0; i < sf.length; i++) {
+      cpu.setSF(i, sf[i]);
+    }
+    cpu.setPTR(ptr);
+    cpu.setMODE(mode);
+    cpu.setPI(pi);
+    cpu.setSI(si);
+    cpu.setTI(ti);
+  }
+
   // Only getters provided so far, should be enough (we will create new object each time), if no,
   // add them
 

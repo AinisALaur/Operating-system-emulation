@@ -1,6 +1,9 @@
 package org.example.Kernel;
 
+import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import org.example.Kernel.Process.*;
 import org.example.Kernel.Process.Process;
 import org.example.Kernel.Resource.*;
@@ -54,66 +57,6 @@ public class Kernel {
 
   public ProcessList getBlockedStoppedProcesses() {
     return blockedStoppedProcesses;
-  }
-
-  public void addResource(Resource resource) {
-    resourceList.addResource(resource);
-  }
-
-  public void removeResource(Resource resource) {
-    resourceList.removeResource(resource);
-  }
-
-  public void setRunningProcess(Process process) {
-    if (process == runningProcess) {
-      return;
-    }
-
-    if (process != null) {
-      requireRegistered(process);
-      if (process.getState() != Process.State.READY) {
-        throw new IllegalStateException("Only a ready process can be scheduled");
-      }
-    }
-
-    if (runningProcess != null) {
-      moveProcessToState(runningProcess, Process.State.READY);
-    }
-    if (process != null) {
-      moveProcessToState(process, Process.State.RUNNING);
-    }
-  }
-
-  public void addReadyProcess(Process process) {
-    readyProcesses.addProcess(process);
-  }
-
-  public void removeReadyProcess(Process process) {
-    readyProcesses.removeProcess(process);
-  }
-
-  public void addReadyStoppedProcess(Process process) {
-    readyStoppedProcesses.addProcess(process);
-  }
-
-  public void removeReadyStoppedProcess(Process process) {
-    readyStoppedProcesses.removeProcess(process);
-  }
-
-  public void addBlockedProcess(Process process) {
-    blockedProcesses.addProcess(process);
-  }
-
-  public void removeBlockedProcess(Process process) {
-    blockedProcesses.removeProcess(process);
-  }
-
-  public void addBlockedStoppedProcess(Process process) {
-    blockedStoppedProcesses.addProcess(process);
-  }
-
-  public void removeBlockedStoppedProcess(Process process) {
-    blockedStoppedProcesses.removeProcess(process);
   }
 
   public Process createProcess(
@@ -210,6 +153,14 @@ public class Kernel {
       deleteProcessAndChildren(child);
     }
 
+    // a dead process must not receive elements later
+    for (Resource resource : resourceList.getResources()) {
+      resource.getWaiting().removeIf(request -> request.getProcess() == process);
+    }
+    for (Resource resource : List.copyOf(process.getCreatedResources().getResources())) {
+      unregisterResource(resource);
+    }
+
     removeProcessFromState(process, process.getState());
 
     if (process.getParent() != null) {
@@ -233,6 +184,7 @@ public class Kernel {
       case RUNNING:
         removed = runningProcess == process;
         if (removed) {
+          process.setCpuState(new CPUState()); // save registers
           runningProcess = null;
         }
         break;
@@ -271,6 +223,7 @@ public class Kernel {
           throw new IllegalStateException("A process is already running");
         }
         runningProcess = process;
+        process.getCpuState().load(); // restore registers
         break;
       case READY:
         readyProcesses.addProcess(process);
@@ -319,21 +272,95 @@ public class Kernel {
     }
   }
 
-  public void createResource() {}
-
-  public void deleteResource() {}
-
-  public void blockOnResource() {}
-
-  public void releaseResource() {}
-
-  // TODO: implement other resource primitives
-
-  public void schedule() {
-    // TODO: implement process scheduling logic here
+  public Resource getResource(String name) {
+    for (Resource resource : resourceList.getResources()) {
+      if (resource.getName().equals(name)) {
+        return resource;
+      }
+    }
+    throw new IllegalArgumentException("No such resource: " + name);
   }
 
-  public void distribute() {
-    // TODO: implement resource distribution logic here
+  public Resource createResource(String name, Process creator) {
+    requireRegistered(creator);
+    Resource resource = new Resource(IDGenerator.getInstance().getCurrentResourceId(), name, creator);
+    resourceList.addResource(resource);
+    creator.getCreatedResources().addResource(resource);
+    schedule();
+    return resource;
+  }
+
+  public void deleteResource(Resource resource) {
+    unregisterResource(resource);
+    schedule();
+  }
+
+  private void unregisterResource(Resource resource) {
+    resourceList.removeResource(resource);
+    resource.getCreator().getCreatedResources().removeResource(resource);
+  }
+
+  public void requestResource(Resource resource, Process process, int count) {
+    requireRegistered(process);
+    Resource.Request request = new Resource.Request(process, count);
+    resource.getWaiting().add(request);
+    distribute(resource);
+    if (resource.getWaiting().contains(request)) {
+      boolean stopped = process.getState() == Process.State.READY_STOPPED;
+      moveProcessToState(
+          process, stopped ? Process.State.BLOCKED_STOPPED : Process.State.BLOCKED);
+    }
+    schedule();
+  }
+
+  public void releaseResource(Resource resource, Element element) {
+    resource.getElements().add(element);
+    distribute(resource);
+    schedule();
+  }
+
+  private void distribute(Resource resource) {
+    Iterator<Resource.Request> requests = resource.getWaiting().iterator();
+    while (requests.hasNext()) {
+      Resource.Request request = requests.next();
+      Process process = request.getProcess();
+      List<Element> match =
+          resource.getElements().stream()
+              .filter(e -> e.getReceiver() == null || e.getReceiver() == process)
+              .limit(request.getCount())
+              .collect(Collectors.toList());
+      if (match.size() < request.getCount()) {
+        continue;
+      }
+      resource.getElements().removeAll(match);
+      requests.remove();
+      process.receiveElements(resource, match);
+      if (process.getState() == Process.State.BLOCKED) {
+        moveProcessToState(process, Process.State.READY);
+      } else if (process.getState() == Process.State.BLOCKED_STOPPED) {
+        moveProcessToState(process, Process.State.READY_STOPPED);
+      }
+    }
+  }
+
+  /** Puts the running process at the back of its queue and picks the next one. */
+  public void schedule() {
+    if (runningProcess != null) {
+      moveProcessToState(runningProcess, Process.State.READY);
+    }
+    Process next = readyProcesses.peekProcess();
+    if (next != null) {
+      moveProcessToState(next, Process.State.RUNNING);
+    }
+  }
+
+  /** Runs one step at a time until nothing is ready. The primitives do the scheduling. */
+  public void run() {
+    if (runningProcess == null) {
+      schedule();
+    }
+    while (runningProcess != null) {
+      runningProcess.exec();
+    }
   }
 }
