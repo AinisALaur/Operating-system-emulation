@@ -3,11 +3,7 @@ package org.example.Kernel.Resource;
 import java.util.ArrayList;
 
 public class ResourceList {
-  private final ArrayList<Resource> resources;
-
-  public ResourceList() {
-    this.resources = new ArrayList<>();
-  }
+  private final ArrayList<Resource> resources = new ArrayList<>();
 
   public void addResource(Resource resource) {
     resources.add(resource);
@@ -18,10 +14,7 @@ public class ResourceList {
   }
 
   public Resource getResource(int index) {
-    if (index < 0 || index >= resources.size()) {
-      throw new IndexOutOfBoundsException("Invalid resource index");
-    }
-    return resources.get(index);
+    return resources.get(index); // already throws if index is invalid
   }
 
   public ArrayList<Resource> getResources() {

@@ -1,30 +1,42 @@
 package org.example.Kernel.Resource;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.example.Kernel.Process.Process;
-import org.example.Kernel.Process.ProcessList;
 
 public class Resource {
+  public static class Request {
+    private final Process process;
+    private final int count;
+
+    public Request(Process process, int count) {
+      this.process = process;
+      this.count = count;
+    }
+
+    public Process getProcess() {
+      return process;
+    }
+
+    public int getCount() {
+      return count;
+    }
+  }
+
   private final int id;
   private final String name;
-
-  private ElementList resourceElements;
-
   private final Process creator;
-  private ProcessList waitingProcesses;
+  // true: elements are returned when their holder is deleted (memory, devices)
+  // false: elements are messages and are discarded
+  private final boolean reusable;
+  private final List<Element> elements = new ArrayList<>();
+  private final List<Request> waiting = new ArrayList<>();
 
-  // maybe add resource element count per each waiting process
-
-  public Resource(
-      int id,
-      String name,
-      ElementList resourceElements,
-      Process creator,
-      ProcessList waitingProcesses) {
+  public Resource(int id, String name, Process creator, boolean reusable) {
+    this.reusable = reusable;
     this.id = id;
     this.name = name;
-    this.resourceElements = new ElementList();
     this.creator = creator;
-    this.waitingProcesses = new ProcessList();
   }
 
   public int getId() {
@@ -35,31 +47,35 @@ public class Resource {
     return name;
   }
 
-  public ElementList getResourceElements() {
-    return resourceElements;
-  }
-
   public Process getCreator() {
     return creator;
   }
 
-  public ProcessList getWaitingProcesses() {
-    return waitingProcesses;
+  public boolean isReusable() {
+    return reusable;
   }
 
-  public void addWaitingProcess(Process process) {
-    waitingProcesses.addProcess(process);
+  public List<Element> getElements() {
+    return elements;
   }
 
-  public void removeWaitingProcess(Process process) {
-    waitingProcesses.removeProcess(process);
+  public List<Request> getWaiting() {
+    return waiting;
   }
 
-  public void addResourceElement(Element element) {
-    resourceElements.addResourceElement(element);
+  public void addElement(Element element) {
+    elements.add(element);
   }
 
-  public void removeResourceElement(Element element) {
-    resourceElements.removeResourceElement(element);
+  public void removeElement(Element element) {
+    elements.remove(element);
+  }
+
+  public void addRequest(Request request) {
+    waiting.add(request);
+  }
+
+  public void removeRequest(Request request) {
+    waiting.remove(request);
   }
 }

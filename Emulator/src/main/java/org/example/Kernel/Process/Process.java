@@ -1,44 +1,59 @@
 package org.example.Kernel.Process;
 
-import org.example.Kernel.Resource.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.example.Kernel.Resource.Element;
+import org.example.Kernel.Resource.Resource;
+import org.example.Kernel.Resource.ResourceList;
 
-public class Process {
-  // big maybe if we need process list that this process is part of
-  // use CPU.getinstance() to reach CPU
+public abstract class Process {
+  public enum Priority {
+    LOW,
+    MEDIUM,
+    HIGH
+  }
 
+  public enum State {
+    RUNNING,
+    READY,
+    READY_STOPPED,
+    BLOCKED,
+    BLOCKED_STOPPED
+  }
+
+  // use CPU.getInstance() to reach CPU
   private final int id;
   private final String name;
 
+  private int step = 1;
+
   private CPUState cpuState;
 
-  private ProcessState state;
-  private final ProcessPriority priority;
+  private State state;
+  private final Priority priority;
 
-  private Process parent;
-  private ProcessList children;
+  private final Process parent;
+  private final ProcessList children = new ProcessList();
 
-  private ResourceList createdResources;
-  private ElementList ownedResourceElements;
+  private final ResourceList createdResources = new ResourceList();
+  private final Map<Resource, List<Element>> ownedElements = new HashMap<>();
 
-  public Process(
-      int id,
-      String name,
-      CPUState cpuState,
-      ProcessState.State state,
-      ProcessPriority.Priority priority,
-      Process parent,
-      ProcessList children,
-      ResourceList createdResources,
-      ElementList ownedResourceElements) {
+  protected Process(
+      int id, String name, CPUState cpuState, State state, Priority priority, Process parent) {
+    if (state == null) {
+      throw new IllegalArgumentException("Process state cannot be null");
+    }
+    if (priority == null) {
+      throw new IllegalArgumentException("Process priority cannot be null");
+    }
     this.id = id;
     this.name = name;
     this.cpuState = cpuState;
-    this.state = new ProcessState(state);
-    this.priority = new ProcessPriority(priority);
+    this.state = state;
+    this.priority = priority;
     this.parent = parent;
-    this.children = new ProcessList();
-    this.createdResources = new ResourceList();
-    this.ownedResourceElements = new ElementList();
   }
 
   public int getId() {
@@ -53,11 +68,22 @@ public class Process {
     return cpuState;
   }
 
-  public ProcessState getState() {
+  public void setCpuState(CPUState cpuState) {
+    this.cpuState = cpuState;
+  }
+
+  public State getState() {
     return state;
   }
 
-  public ProcessPriority getPriority() {
+  public void setState(State state) {
+    if (state == null) {
+      throw new IllegalArgumentException("Process state cannot be null");
+    }
+    this.state = state;
+  }
+
+  public Priority getPriority() {
     return priority;
   }
 
@@ -73,17 +99,33 @@ public class Process {
     return createdResources;
   }
 
-  public ElementList getOwnedResourceElements() {
-    return ownedResourceElements;
+  public int getStep() {
+    return step;
   }
 
-  public void setCPUState(CPUState cpuState) {
-    this.cpuState = cpuState;
+  public void setStep(int step) {
+    this.step = step;
   }
 
-  public void setState(ProcessState state) {
-    this.state = state;
+  // called by the kernel when a request is satisfied
+  public void receiveElements(Resource resource, List<Element> elements) {
+    ownedElements.computeIfAbsent(resource, r -> new ArrayList<>()).addAll(elements);
   }
 
-  public void exec() {}
+  // looks at what is held without giving it up
+  public List<Element> getElements(Resource resource) {
+    return List.copyOf(ownedElements.getOrDefault(resource, List.of()));
+  }
+
+  public List<Resource> getHeldResources() {
+    return List.copyOf(ownedElements.keySet());
+  }
+
+  // removes and returns everything held from this resource
+  public List<Element> takeElements(Resource resource) {
+    List<Element> taken = ownedElements.remove(resource);
+    return taken != null ? taken : new ArrayList<>();
+  }
+
+  public abstract void exec();
 }
