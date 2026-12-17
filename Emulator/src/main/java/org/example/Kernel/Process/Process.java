@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.example.Kernel.Kernel;
 import org.example.Kernel.Resource.Element;
 import org.example.Kernel.Resource.Resource;
 import org.example.Kernel.Resource.ResourceList;
@@ -125,6 +126,43 @@ public abstract class Process {
   public List<Element> takeElements(Resource resource) {
     List<Element> taken = ownedElements.remove(resource);
     return taken != null ? taken : new ArrayList<>();
+  }
+
+  // shorthands for the kernel primitives, resources are looked up by name
+
+  protected void request(String resourceName) {
+    request(resourceName, 1);
+  }
+
+  protected void request(String resourceName, int count) {
+    Kernel kernel = Kernel.getInstance();
+    kernel.requestResource(kernel.getResource(resourceName), this, count);
+  }
+
+  protected void release(String resourceName, Object data) {
+    release(resourceName, data, null);
+  }
+
+  protected void release(String resourceName, Object data, Process receiver) {
+    Kernel kernel = Kernel.getInstance();
+    kernel.releaseResource(kernel.getResource(resourceName), new Element(data, this, receiver));
+  }
+
+  // gives back every held element of a reusable resource (memory, devices)
+  protected void releaseHeld(String resourceName) {
+    Kernel kernel = Kernel.getInstance();
+    Resource resource = kernel.getResource(resourceName);
+    for (Element element : takeElements(resource)) {
+      kernel.releaseResource(resource, new Element(element.getData(), this, null));
+    }
+  }
+
+  protected List<Element> takeAll(String resourceName) {
+    return takeElements(Kernel.getInstance().getResource(resourceName));
+  }
+
+  protected Element take(String resourceName) {
+    return takeAll(resourceName).get(0);
   }
 
   public abstract void exec();

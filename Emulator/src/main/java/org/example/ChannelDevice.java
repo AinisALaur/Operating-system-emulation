@@ -200,6 +200,17 @@ public class ChannelDevice {
     }
   }
 
+  // Only looks for the file name, the program itself is checked when it is loaded
+  public static boolean containsFile(File hdd, String fileName) {
+    List<String> lines = readHddLines(hdd);
+    for (int i = 1; i < lines.size(); ++i) {
+      if (lines.get(i - 1).equals(Config.hdd_separator) && lines.get(i).equals(fileName)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static List<String> readProgramBlock(File hdd, String fileName) {
     List<String> lines = readHddLines(hdd);
     List<String> block = new ArrayList<>();
@@ -387,12 +398,8 @@ public class ChannelDevice {
     }
   }
 
+  // SB is a virtual block of the VM whose PTR is currently in the CPU
   private void moveUserOutput() {
-    VM currentVM = RM.getInstance().getCurrentVM();
-    if (currentVM == null) {
-      throw new IllegalStateException("Cannot output memory without a current VM");
-    }
-
     int sourceBlock = Mapper.toInt(new String(getSB()).trim());
     int byteOffset = Mapper.toInt(new String(getFF()));
     int byteLength = Mapper.toInt(new String(getBL()));
