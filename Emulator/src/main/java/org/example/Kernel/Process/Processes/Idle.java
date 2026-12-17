@@ -18,7 +18,7 @@ public class Idle extends Process {
   public void exec() {
     switch (getStep()) {
       case 1 -> setStep(1);
-      default -> throw new IllegalStateException("Incorrect   process step: " + getStep());
+      default -> throw new IllegalStateException("Incorrect process step: " + getStep());
     }
   }
 }

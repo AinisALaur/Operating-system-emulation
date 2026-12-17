@@ -327,8 +327,7 @@ public class Kernel {
     distribute(resource);
     if (resource.getWaiting().contains(request)) {
       boolean stopped = process.getState() == Process.State.READY_STOPPED;
-      moveProcessToState(
-          process, stopped ? Process.State.BLOCKED_STOPPED : Process.State.BLOCKED);
+      moveProcessToState(process, stopped ? Process.State.BLOCKED_STOPPED : Process.State.BLOCKED);
     }
     schedule();
   }
@@ -337,7 +336,11 @@ public class Kernel {
   private void addByPriority(List<Resource.Request> waiting, Resource.Request request) {
     int index = 0;
     while (index < waiting.size()
-        && waiting.get(index).getProcess().getPriority().compareTo(request.getProcess().getPriority())
+        && waiting
+                .get(index)
+                .getProcess()
+                .getPriority()
+                .compareTo(request.getProcess().getPriority())
             >= 0) {
       index++;
     }
@@ -391,11 +394,18 @@ public class Kernel {
 
   /** Runs one step at a time until nothing is ready. The primitives do the scheduling. */
   public void run() {
+    while (step() != null) {}
+  }
+
+  /** Runs one step of the running process and returns it, or null if nothing is ready. */
+  public Process step() {
     if (runningProcess == null) {
       schedule();
     }
-    while (runningProcess != null) {
-      runningProcess.exec();
+    Process process = runningProcess;
+    if (process != null) {
+      process.exec();
     }
+    return process;
   }
 }
