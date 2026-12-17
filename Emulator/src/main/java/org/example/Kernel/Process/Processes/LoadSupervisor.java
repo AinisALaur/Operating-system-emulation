@@ -43,8 +43,7 @@ public class LoadSupervisor extends Process {
         request("HDD");
       }
       case 3 ->
-          setStep(
-              ChannelDevice.containsFile(new File(RM.geHDD()), fileRequest.fileName()) ? 5 : 4);
+          setStep(ChannelDevice.containsFile(new File(RM.geHDD()), fileRequest.fileName()) ? 5 : 4);
       case 4 -> {
         setStep(1);
         releaseHeld("HDD");

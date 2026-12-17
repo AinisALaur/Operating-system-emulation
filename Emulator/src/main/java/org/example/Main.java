@@ -48,8 +48,7 @@ public class Main {
       }
 
       if (stepMode) {
-        System.out.print(
-            "[" + process.getName() + " #" + process.getId() + "] step " + step + " ");
+        System.out.print("[" + process.getName() + " #" + process.getId() + "] step " + step + " ");
         String line = keyboard.waitForLine().trim();
         if (!line.isEmpty()) {
           ReadFromInterface.receive(null, line);
